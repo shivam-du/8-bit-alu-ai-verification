@@ -1,164 +1,41 @@
-# 8-Bit Arithmetic Logic Unit (ALU) with AI-Assisted Verification
-![Verilog](https://img.shields.io/badge/HDL-Verilog-blue)
-![Tool](https://img.shields.io/badge/Tool-AMD%20Vivado-orange)
-![Verification](https://img.shields.io/badge/Verification-AI%20Assisted-green)
-![License](https://img.shields.io/badge/License-MIT-yellow)
+# 8-bit ALU with AI-assisted testbench refinement
 
-## Overview
+This combinational Verilog ALU accepts two unsigned 8-bit operands and a 3-bit opcode. The project compares an [initial AI-generated testbench](Testbench/8_bit_ALU_tb.v) with a [manually refined bench](Testbench/8_bit_ALU_improved_tb.v) that adds boundary cases and random inputs.
 
-This project presents the design, simulation, synthesis, and verification of an 8-bit Arithmetic Logic Unit (ALU) using Verilog HDL and AMD Vivado Design Suite.
+[RTL](RTL/8_bit_ALU.v) · [Project report](Reports/8_Bit_ALU_Project_Report.pdf) · [Prompts and assignment](Docs/) · [Vivado results](Images/)
 
-A major objective of this work was to explore the use of Artificial Intelligence in digital verification workflows by generating an initial testbench using AI tools and subsequently refining it through manual engineering analysis and prompt improvement.
+![ALU block diagram](Images/8_bit_ALU_block_diagram.png)
 
----
+## Reading the output
 
-## Features
+| Opcode | Operation | 16-bit OutALU | COut |
+| --- | --- | --- | --- |
+| 000 | A + B | Low byte, zero-extended | Carry |
+| 001 | A − B | Low byte, zero-extended | Borrow |
+| 010 | A × B | Full product | 0 |
+| 011 | A shifted left by one | Preserves bit 8 | A[7] |
+| 100 | A shifted right by one | Logical shift | A[0] |
+| 101 / 110 / 111 | AND / OR / XOR | Zero-extended result | 0 |
 
-- Synthesizable Verilog RTL implementation
-- Support for 8 arithmetic and logical operations
-- AI-generated verification environment
-- Improved manually refined testbench
-- Functional simulation using AMD Vivado
-- RTL synthesis and FPGA resource analysis
-- Power estimation and device utilization study
-- GitHub-based project documentation
+For example, 255 + 1 yields 0 with carry set, while 255 × 255 yields 65,025 with carry clear. A left shift of 128 yields 256 with COut set.
 
----
+## Compare the two simulations
 
-## Supported Operations
+Run these commands from the repository root with Icarus Verilog installed.
 
-| Opcode | Operation |
-|--------|-----------|
-| 000 | Addition |
-| 001 | Subtraction |
-| 010 | Multiplication |
-| 011 | Left Shift |
-| 100 | Right Shift |
-| 101 | Bitwise AND |
-| 110 | Bitwise OR |
-| 111 | Bitwise XOR |
-
----
-
-## Project Structure
-
-```text
-8-bit-alu-ai-verification/
-│
-├── RTL/
-├── Testbench/
-├── Images/
-├── Reports/
-├── Docs/
-├── LICENSE
-└── README.md
+```sh
+iverilog -g2012 -s ALU_tb -o initial.vvp RTL/8_bit_ALU.v Testbench/8_bit_ALU_tb.v
+vvp initial.vvp
+iverilog -g2012 -s ALU_improved_tb -o refined.vvp RTL/8_bit_ALU.v Testbench/8_bit_ALU_improved_tb.v
+vvp refined.vvp
 ```
 
----
+The first bench applies eight directed vectors. The second applies 18 directed vectors and ten random vectors. Both print outputs for manual inspection. The completion message does not check correctness.
 
-## Verification Strategy
+## Vivado 2025.2 results
 
-The project followed a three-stage verification methodology:
+The [resource report](Images/resource_utilization.png) lists 109 LUTs and 36 I/O pins. The [power estimate](Images/power_utilization.png) is 7.549 W, including 7.441 W dynamic and 0.108 W static. Comparisons require matching activity and I/O assumptions.
 
-1. AI-generated testbench generation.
-2. Prompt refinement and additional edge-case coverage.
-3. Final validated verification environment.
+[RTL schematic](Images/rtl_design.png) · [Synthesized schematic](Images/synthesised_design.png) · [Refined waveform](Images/improved_op.png)
 
-Additional verification cases included:
-
-- Zero inputs
-- Maximum values (255)
-- Addition overflow
-- Subtraction resulting in zero
-- Shift boundary conditions
-- Multiplication overflow
-- Random test vectors
-
----
-
-## Synthesis Results
-
-| Resource | Utilization | Available | Utilization % |
-|----------|-------------|-----------|---------------|
-| LUT | 109 | 20800 | 0.52% |
-| IO | 36 | 106 | 33.96% |
-
----
-
-## Power Analysis
-
-| Parameter | Value |
-|-----------|-------|
-| Total On-Chip Power | 7.549 W |
-| Dynamic Power | 7.441 W |
-| Static Power | 0.108 W |
-| Junction Temperature | 62.7 °C |
-
----
-
-## Results
-
-### Simulation Waveform
-
-![Simulation Waveform](Images/original_op.png)
-![Simulation Waveform](Images/improved_op.png)
-
-### RTL Schematic
-
-![RTL Schematic](Images/rtl_design.png)
-![RTL Schematic](Images/sinthesised_design.png)
-
-### FPGA Device View
-
-![Device View](Images/device_view.png)
-
-### Resource Utilization
-
-![Synthesis Report](Images/resource_utilization.png)
-
-### Power Analysis
-
-![Power Report](Images/power_utilization.png)
-
-
-## Tools Used
-
-- Verilog HDL
-- AMD Vivado Design Suite 2025.2
-- GitHub
-- ChatGPT
-
----
-
-## Repository Contents
-
-- RTL source code
-- Original AI-generated testbench
-- Improved verification testbench
-- Simulation waveforms
-- Synthesis reports
-- Power analysis reports
-- Final project report
-- Assignment documentation
-
----
-
-## Future Improvements
-
-- Parameterized ALU width
-- Signed arithmetic support
-- Additional arithmetic operations
-- FPGA hardware implementation
-- SystemVerilog constrained-random verification
-
----
-
-## Author
-
-**Shivam Chaurasiya**
-
-B.Tech Electronics and Communication Engineering (ECE)
-
-Interested in VLSI Design, Semiconductor Devices, Digital Design, and Verification.
-
----
+[Shivam Chaurasiya](https://github.com/shivam-du) · [MIT license](LICENSE)
